@@ -1,0 +1,27 @@
+# Python & Virtual Environments
+.venv/
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+dist/
+build/
+
+# Local databases, logs & runtime artifacts
+*.db
+*.sqlite
+*.sqlite3
+*.log
+.env
+.env.*
+!.env.example
+
+# Node / Web artifacts
+node_modules/
+
+# OS
+.DS_Store
+Thumbs.db
