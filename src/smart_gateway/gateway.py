@@ -53,3 +53,9 @@ class TeamBudgetLedger:
             (team_id, budget_usd),
         )
         self._conn.commit()
+
+    def ensure_within_budget(self, team_id: str) -> None:
+        row = self._conn.execute(
+            "SELECT budget_usd, spent_usd FROM team_usage WHERE team_id = ?",
+            (team_id,),
+        ).fetchone()
