@@ -43,3 +43,13 @@ class TeamBudgetLedger:
             """
         )
         self._conn.commit()
+
+    def set_budget(self, team_id: str, budget_usd: float) -> None:
+        self._conn.execute(
+            """
+            INSERT INTO team_usage (team_id, budget_usd) VALUES (?, ?)
+            ON CONFLICT(team_id) DO UPDATE SET budget_usd = excluded.budget_usd
+            """,
+            (team_id, budget_usd),
+        )
+        self._conn.commit()
