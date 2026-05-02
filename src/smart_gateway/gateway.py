@@ -1,0 +1,45 @@
+"""Smart AI Gateway core: circuit breaker failover, SQLite team budgets, and telemetry."""
+
+from __future__ import annotations
+
+import sqlite3
+import time
+import uuid
+from dataclasses import dataclass
+from pathlib import Path
+from typing import Any
+
+from ai_core.models import CompletionRequest, CompletionResponse, TraceSpan
+from ai_core.provider import LocalEngineProvider, ModelProvider
+from ai_core.telemetry import TraceStore
+from smart_gateway.router import ComplexityRouter, RoutingDecision, SemanticCache
+
+
+class BudgetExceededError(RuntimeError):
+    """Raised when a team exceeds its configured USD budget."""
+
+
+class TeamBudgetLedger:
+    """SQLite-persisted per-team usage, cache savings, and budget enforcement."""
+
+    def __init__(self, db_path: str | Path = ":memory:", default_budget_usd: float = 1.0) -> None:
+        self.db_path = str(db_path)
+        self.default_budget_usd = default_budget_usd
+        if self.db_path != ":memory:":
+            Path(self.db_path).parent.mkdir(parents=True, exist_ok=True)
+        self._conn = sqlite3.connect(self.db_path, check_same_thread=False)
+        self._conn.row_factory = sqlite3.Row
+        self._conn.execute(
+            """
+            CREATE TABLE IF NOT EXISTS team_usage (
+                team_id TEXT PRIMARY KEY,
+                budget_usd REAL NOT NULL,
+                spent_usd REAL NOT NULL DEFAULT 0.0,
+                saved_usd REAL NOT NULL DEFAULT 0.0,
+                requests INTEGER NOT NULL DEFAULT 0,
+                cache_hits INTEGER NOT NULL DEFAULT 0,
+                total_tokens INTEGER NOT NULL DEFAULT 0
+            )
+            """
+        )
+        self._conn.commit()
