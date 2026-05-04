@@ -59,3 +59,10 @@ class TeamBudgetLedger:
             "SELECT budget_usd, spent_usd FROM team_usage WHERE team_id = ?",
             (team_id,),
         ).fetchone()
+        if row is None:
+            self.set_budget(team_id, self.default_budget_usd)
+            return
+        if float(row["spent_usd"]) >= float(row["budget_usd"]):
+            raise BudgetExceededError(
+                f"Team '{team_id}' exhausted budget ({row['spent_usd']:.6f} >= {row['budget_usd']:.6f} USD)."
+            )
