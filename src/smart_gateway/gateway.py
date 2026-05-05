@@ -77,3 +77,16 @@ class TeamBudgetLedger:
         cache_hit: bool,
     ) -> None:
         self.ensure_within_budget_row(team_id)
+        self._conn.execute(
+            """
+            UPDATE team_usage
+            SET spent_usd = spent_usd + ?,
+                saved_usd = saved_usd + ?,
+                requests = requests + 1,
+                cache_hits = cache_hits + ?,
+                total_tokens = total_tokens + ?
+            WHERE team_id = ?
+            """,
+            (spent_usd, saved_usd, 1 if cache_hit else 0, tokens, team_id),
+        )
+        self._conn.commit()
