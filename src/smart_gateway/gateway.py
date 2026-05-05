@@ -90,3 +90,10 @@ class TeamBudgetLedger:
             (spent_usd, saved_usd, 1 if cache_hit else 0, tokens, team_id),
         )
         self._conn.commit()
+
+    def ensure_within_budget_row(self, team_id: str) -> None:
+        row = self._conn.execute(
+            "SELECT 1 FROM team_usage WHERE team_id = ?", (team_id,)
+        ).fetchone()
+        if row is None:
+            self.set_budget(team_id, self.default_budget_usd)
