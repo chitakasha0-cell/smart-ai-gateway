@@ -66,3 +66,14 @@ class TeamBudgetLedger:
             raise BudgetExceededError(
                 f"Team '{team_id}' exhausted budget ({row['spent_usd']:.6f} >= {row['budget_usd']:.6f} USD)."
             )
+
+    def record(
+        self,
+        team_id: str,
+        *,
+        spent_usd: float,
+        saved_usd: float,
+        tokens: int,
+        cache_hit: bool,
+    ) -> None:
+        self.ensure_within_budget_row(team_id)
