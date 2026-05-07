@@ -97,3 +97,12 @@ class TeamBudgetLedger:
         ).fetchone()
         if row is None:
             self.set_budget(team_id, self.default_budget_usd)
+
+    def get_usage(self, team_id: str | None = None) -> list[dict[str, Any]]:
+        if team_id:
+            rows = self._conn.execute(
+                "SELECT * FROM team_usage WHERE team_id = ?", (team_id,)
+            ).fetchall()
+        else:
+            rows = self._conn.execute("SELECT * FROM team_usage ORDER BY team_id").fetchall()
+        return [dict(r) for r in rows]
