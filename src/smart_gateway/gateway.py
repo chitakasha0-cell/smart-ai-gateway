@@ -106,3 +106,7 @@ class TeamBudgetLedger:
         else:
             rows = self._conn.execute("SELECT * FROM team_usage ORDER BY team_id").fetchall()
         return [dict(r) for r in rows]
+
+
+@dataclass
+class CircuitBreaker:
