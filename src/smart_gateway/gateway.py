@@ -110,3 +110,4 @@ class TeamBudgetLedger:
 
 @dataclass
 class CircuitBreaker:
+    """Tracks consecutive upstream errors and opens circuit temporarily."""
