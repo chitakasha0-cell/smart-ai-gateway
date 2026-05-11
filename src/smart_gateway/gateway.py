@@ -113,3 +113,4 @@ class CircuitBreaker:
     """Tracks consecutive upstream errors and opens circuit temporarily."""
 
     failure_threshold: int = 2
+    cooldown_seconds: float = 30.0
