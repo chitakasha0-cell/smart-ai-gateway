@@ -115,3 +115,4 @@ class CircuitBreaker:
     failure_threshold: int = 2
     cooldown_seconds: float = 30.0
     failures: int = 0
+    opened_at: float | None = None
