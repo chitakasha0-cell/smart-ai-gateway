@@ -116,3 +116,12 @@ class CircuitBreaker:
     cooldown_seconds: float = 30.0
     failures: int = 0
     opened_at: float | None = None
+
+    def is_open(self) -> bool:
+        if self.opened_at is None:
+            return False
+        if time.monotonic() - self.opened_at >= self.cooldown_seconds:
+            self.failures = 0
+            self.opened_at = None
+            return False
+        return True
