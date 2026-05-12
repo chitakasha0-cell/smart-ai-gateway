@@ -125,3 +125,7 @@ class CircuitBreaker:
             self.opened_at = None
             return False
         return True
+
+    def record_success(self) -> None:
+        self.failures = 0
+        self.opened_at = None
