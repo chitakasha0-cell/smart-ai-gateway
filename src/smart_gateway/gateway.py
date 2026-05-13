@@ -137,3 +137,4 @@ class CircuitBreaker:
 
 
 class SmartGateway:
+    """Unified gateway combining routing, caching, failover, budgets, and traces."""
