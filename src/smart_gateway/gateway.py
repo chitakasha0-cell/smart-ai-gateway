@@ -138,3 +138,16 @@ class CircuitBreaker:
 
 class SmartGateway:
     """Unified gateway combining routing, caching, failover, budgets, and traces."""
+
+    def __init__(
+        self,
+        primary_provider: ModelProvider | None = None,
+        fallback_provider: ModelProvider | None = None,
+        router: ComplexityRouter | None = None,
+        cache: SemanticCache | None = None,
+        ledger: TeamBudgetLedger | None = None,
+        traces: TraceStore | None = None,
+    ) -> None:
+        self.primary = primary_provider or LocalEngineProvider()
+        self.fallback = fallback_provider or LocalEngineProvider()
+        self.router = router or ComplexityRouter()
