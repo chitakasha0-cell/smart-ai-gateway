@@ -151,3 +151,7 @@ class SmartGateway:
         self.primary = primary_provider or LocalEngineProvider()
         self.fallback = fallback_provider or LocalEngineProvider()
         self.router = router or ComplexityRouter()
+        self.cache = cache or SemanticCache()
+        self.ledger = ledger or TeamBudgetLedger()
+        self.traces = traces or TraceStore(":memory:")
+        self.primary_breaker = CircuitBreaker()
