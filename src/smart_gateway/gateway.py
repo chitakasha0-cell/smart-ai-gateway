@@ -155,3 +155,37 @@ class SmartGateway:
         self.ledger = ledger or TeamBudgetLedger()
         self.traces = traces or TraceStore(":memory:")
         self.primary_breaker = CircuitBreaker()
+
+    def chat_completions(
+        self,
+        request: CompletionRequest,
+        *,
+        team_id: str = "default",
+    ) -> tuple[CompletionResponse, RoutingDecision]:
+        self.ledger.ensure_within_budget(team_id)
+        decision = self.router.select_model(request.model, request.messages)
+        routed_req = request.model_copy(update={"model": decision.selected_model})
+
+        cached = self.cache.lookup(decision.selected_model, request.messages)
+        if cached is not None:
+            saved_est = max(0.0002, (cached.usage.total_tokens / 1000.0) * 0.002)
+            self.ledger.record(
+                team_id,
+                spent_usd=0.0,
+                saved_usd=round(saved_est, 6),
+                tokens=0,
+                cache_hit=True,
+            )
+            self.traces.record(
+                TraceSpan(
+                    trace_id=cached.id,
+                    span_id=f"gw-{uuid.uuid4().hex[:8]}",
+                    component="smart-gateway",
+                    operation="cache_hit",
+                    latency_ms=cached.latency_ms,
+                    attributes={"team_id": team_id, "model": decision.selected_model},
+                )
+            )
+            return cached, decision
+
+        used_fallback = False
