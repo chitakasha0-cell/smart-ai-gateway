@@ -189,3 +189,42 @@ class SmartGateway:
             return cached, decision
 
         used_fallback = False
+        if not self.primary_breaker.is_open():
+            try:
+                resp = self.primary.complete(routed_req)
+                self.primary_breaker.record_success()
+            except Exception:  # noqa: BLE001
+                self.primary_breaker.record_failure()
+                resp = self.fallback.complete(routed_req)
+                used_fallback = True
+        else:
+            resp = self.fallback.complete(routed_req)
+            used_fallback = True
+
+        if used_fallback:
+            resp = resp.model_copy(update={"provider": f"fallback:{resp.provider}"})
+
+        self.cache.store(decision.selected_model, request.messages, resp)
+        self.ledger.record(
+            team_id,
+            spent_usd=resp.usage.estimated_cost_usd,
+            saved_usd=0.0,
+            tokens=resp.usage.total_tokens,
+            cache_hit=False,
+        )
+        self.traces.record(
+            TraceSpan(
+                trace_id=resp.id,
+                span_id=f"gw-{uuid.uuid4().hex[:8]}",
+                component="smart-gateway",
+                operation="failover" if used_fallback else "upstream_call",
+                latency_ms=resp.latency_ms,
+                attributes={
+                    "team_id": team_id,
+                    "model": decision.selected_model,
+                    "reason": decision.reason,
+                    "cost_usd": resp.usage.estimated_cost_usd,
+                },
+            )
+        )
+        return resp, decision
