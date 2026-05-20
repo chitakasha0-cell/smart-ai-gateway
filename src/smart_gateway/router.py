@@ -11,3 +11,9 @@ from pydantic import BaseModel
 from ai_core.embeddings import cosine_similarity, embed_text
 from ai_core.models import ChatMessage, CompletionResponse, ModelTier
 from ai_core.provider import estimate_tokens
+
+_COMPLEX_RE = re.compile(
+    r"\b(?:architect|architecture|distributed|tradeoff|refactor|debug|proof|theorem|"
+    r"multi-step|security|audit|kubernetes|consensus|race condition|optimize)\b",
+    re.IGNORECASE,
+)
