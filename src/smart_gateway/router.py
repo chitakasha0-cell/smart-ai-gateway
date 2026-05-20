@@ -17,3 +17,6 @@ _COMPLEX_RE = re.compile(
     r"multi-step|security|audit|kubernetes|consensus|race condition|optimize)\b",
     re.IGNORECASE,
 )
+
+
+class RoutingDecision(BaseModel):
