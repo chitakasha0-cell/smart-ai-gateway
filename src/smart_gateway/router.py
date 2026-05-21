@@ -21,3 +21,5 @@ _COMPLEX_RE = re.compile(
 
 class RoutingDecision(BaseModel):
     """Explains which model tier was chosen and why."""
+
+    selected_model: str
