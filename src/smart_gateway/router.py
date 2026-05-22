@@ -23,3 +23,4 @@ class RoutingDecision(BaseModel):
     """Explains which model tier was chosen and why."""
 
     selected_model: str
+    complexity_score: float
