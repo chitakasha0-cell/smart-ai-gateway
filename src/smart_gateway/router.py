@@ -29,3 +29,16 @@ class RoutingDecision(BaseModel):
 
 class ComplexityRouter:
     """Routes prompts across SLM, Balanced, and Frontier Reasoning tiers."""
+
+    def select_model(self, requested_model: str, messages: list[ChatMessage]) -> RoutingDecision:
+        if requested_model and requested_model != "auto":
+            return RoutingDecision(
+                selected_model=requested_model,
+                complexity_score=0.5,
+                reason="caller_pinned_model",
+            )
+
+        text = "\n".join(m.content for m in messages)
+        tokens = estimate_tokens(text)
+        has_code = "```" in text or "def " in text or "class " in text
+        complex_hits = len(_COMPLEX_RE.findall(text))
