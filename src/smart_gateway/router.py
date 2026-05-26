@@ -28,3 +28,4 @@ class RoutingDecision(BaseModel):
 
 
 class ComplexityRouter:
+    """Routes prompts across SLM, Balanced, and Frontier Reasoning tiers."""
