@@ -24,3 +24,4 @@ class RoutingDecision(BaseModel):
 
     selected_model: str
     complexity_score: float
+    reason: str
