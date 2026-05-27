@@ -66,3 +66,7 @@ class ComplexityRouter:
             complexity_score=score,
             reason="high_complexity_reasoning",
         )
+
+
+@dataclass
+class _CacheEntry:
