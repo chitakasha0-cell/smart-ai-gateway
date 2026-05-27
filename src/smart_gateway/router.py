@@ -70,3 +70,4 @@ class ComplexityRouter:
 
 @dataclass
 class _CacheEntry:
+    model: str
