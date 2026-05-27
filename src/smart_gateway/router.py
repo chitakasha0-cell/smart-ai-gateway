@@ -71,3 +71,4 @@ class ComplexityRouter:
 @dataclass
 class _CacheEntry:
     model: str
+    embedding: list[float]
