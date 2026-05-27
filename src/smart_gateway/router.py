@@ -42,3 +42,27 @@ class ComplexityRouter:
         tokens = estimate_tokens(text)
         has_code = "```" in text or "def " in text or "class " in text
         complex_hits = len(_COMPLEX_RE.findall(text))
+
+        score = min(
+            1.0,
+            (tokens / 220.0) * 0.4 + (0.3 if has_code else 0.0) + min(0.45, complex_hits * 0.16),
+        )
+        score = round(score, 3)
+
+        if score < 0.28:
+            return RoutingDecision(
+                selected_model=ModelTier.SLM.value,
+                complexity_score=score,
+                reason="low_complexity_slm_offload",
+            )
+        if score < 0.62:
+            return RoutingDecision(
+                selected_model=ModelTier.BALANCED.value,
+                complexity_score=score,
+                reason="medium_complexity_balanced",
+            )
+        return RoutingDecision(
+            selected_model=ModelTier.REASONING.value,
+            complexity_score=score,
+            reason="high_complexity_reasoning",
+        )
