@@ -72,3 +72,4 @@ class ComplexityRouter:
 class _CacheEntry:
     model: str
     embedding: list[float]
+    response: CompletionResponse
