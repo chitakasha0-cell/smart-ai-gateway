@@ -78,3 +78,8 @@ class _CacheEntry:
 
 class SemanticCache:
     """In-memory embedding similarity cache with TTL expiration."""
+
+    def __init__(self, similarity_threshold: float = 0.88, ttl_seconds: float = 3600.0) -> None:
+        self.similarity_threshold = similarity_threshold
+        self.ttl_seconds = ttl_seconds
+        self._entries: list[_CacheEntry] = []
