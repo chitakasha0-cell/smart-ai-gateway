@@ -74,3 +74,6 @@ class _CacheEntry:
     embedding: list[float]
     response: CompletionResponse
     expires_at: float
+
+
+class SemanticCache:
