@@ -77,3 +77,4 @@ class _CacheEntry:
 
 
 class SemanticCache:
+    """In-memory embedding similarity cache with TTL expiration."""
