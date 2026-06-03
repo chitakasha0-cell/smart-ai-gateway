@@ -83,3 +83,12 @@ class SemanticCache:
         self.similarity_threshold = similarity_threshold
         self.ttl_seconds = ttl_seconds
         self._entries: list[_CacheEntry] = []
+
+    def lookup(self, model: str, messages: list[ChatMessage]) -> CompletionResponse | None:
+        now = time.monotonic()
+        self._entries = [e for e in self._entries if e.expires_at > now]
+        query_text = "\n".join(f"{m.role}:{m.content.strip()}" for m in messages)
+        q_vec = embed_text(query_text)
+
+        best_score = -1.0
+        best_entry: _CacheEntry | None = None
