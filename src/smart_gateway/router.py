@@ -92,3 +92,18 @@ class SemanticCache:
 
         best_score = -1.0
         best_entry: _CacheEntry | None = None
+        for entry in self._entries:
+            if entry.model != model:
+                continue
+            sim = cosine_similarity(q_vec, entry.embedding)
+            if sim >= self.similarity_threshold and sim > best_score:
+                best_score = sim
+                best_entry = entry
+
+        if best_entry is None:
+            return None
+        cached_resp = best_entry.response.model_copy(deep=True)
+        cached_resp.cached = True
+        cached_resp.latency_ms = 0.4
+        cached_resp.usage.estimated_cost_usd = 0.0
+        return cached_resp
