@@ -107,3 +107,14 @@ class SemanticCache:
         cached_resp.latency_ms = 0.4
         cached_resp.usage.estimated_cost_usd = 0.0
         return cached_resp
+
+    def store(self, model: str, messages: list[ChatMessage], response: CompletionResponse) -> None:
+        query_text = "\n".join(f"{m.role}:{m.content.strip()}" for m in messages)
+        self._entries.append(
+            _CacheEntry(
+                model=model,
+                embedding=embed_text(query_text),
+                response=response.model_copy(deep=True),
+                expires_at=time.monotonic() + self.ttl_seconds,
+            )
+        )
