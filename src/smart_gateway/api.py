@@ -10,3 +10,6 @@ from pydantic import BaseModel
 from ai_core.models import CompletionRequest, ModelTier
 from ai_core.provider import ModelProvider, build_provider
 from smart_gateway.gateway import BudgetExceededError, SmartGateway, TeamBudgetLedger
+
+
+class BudgetUpdate(BaseModel):
