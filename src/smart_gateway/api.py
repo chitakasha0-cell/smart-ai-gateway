@@ -14,3 +14,4 @@ from smart_gateway.gateway import BudgetExceededError, SmartGateway, TeamBudgetL
 
 class BudgetUpdate(BaseModel):
     team_id: str
+    budget_usd: float
