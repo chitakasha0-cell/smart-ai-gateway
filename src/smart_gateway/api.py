@@ -15,3 +15,21 @@ from smart_gateway.gateway import BudgetExceededError, SmartGateway, TeamBudgetL
 class BudgetUpdate(BaseModel):
     team_id: str
     budget_usd: float
+
+
+def create_app(
+    *,
+    primary_provider: ModelProvider | None = None,
+    fallback_provider: ModelProvider | None = None,
+    default_budget_usd: float = 1.0,
+) -> FastAPI:
+    app = FastAPI(title="Smart AI Gateway", version="1.0.0")
+    primary = primary_provider or build_provider()
+    ledger = TeamBudgetLedger(":memory:", default_budget_usd=default_budget_usd)
+    gateway = SmartGateway(
+        primary_provider=primary,
+        fallback_provider=fallback_provider,
+        ledger=ledger,
+    )
+
+    @app.get("/health")
