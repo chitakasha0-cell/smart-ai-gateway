@@ -35,3 +35,11 @@ def create_app(
     @app.get("/health")
     def health() -> dict[str, str]:
         return {"status": "ok"}
+
+    @app.get("/v1/models")
+    def list_models() -> dict[str, Any]:
+        return {
+            "object": "list",
+            "data": [{"id": t.value, "object": "model"} for t in ModelTier]
+            + [{"id": "auto", "object": "model"}],
+        }
