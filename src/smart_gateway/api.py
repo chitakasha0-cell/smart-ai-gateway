@@ -43,3 +43,36 @@ def create_app(
             "data": [{"id": t.value, "object": "model"} for t in ModelTier]
             + [{"id": "auto", "object": "model"}],
         }
+
+    @app.post("/v1/chat/completions")
+    def chat_completions(
+        req: CompletionRequest,
+        response: Response,
+        x_team_id: str = Header(default="default"),
+    ) -> dict[str, Any]:
+        try:
+            comp, decision = gateway.chat_completions(req, team_id=x_team_id)
+        except BudgetExceededError as exc:
+            raise HTTPException(status_code=429, detail=str(exc)) from exc
+
+        response.headers["X-Cache"] = "HIT" if comp.cached else "MISS"
+        response.headers["X-Routed-Model"] = decision.selected_model
+        response.headers["X-Routing-Reason"] = decision.reason
+        response.headers["X-Estimated-Cost-Usd"] = str(comp.usage.estimated_cost_usd)
+
+        return {
+            "id": comp.id,
+            "object": "chat.completion",
+            "model": comp.model,
+            "cached": comp.cached,
+            "provider": comp.provider,
+            "routing": decision.model_dump(),
+            "choices": [
+                {
+                    "index": 0,
+                    "message": {"role": "assistant", "content": comp.content},
+                    "finish_reason": "stop",
+                }
+            ],
+            "usage": comp.usage.model_dump(),
+        }
