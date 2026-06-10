@@ -76,3 +76,8 @@ def create_app(
             ],
             "usage": comp.usage.model_dump(),
         }
+
+    @app.post("/v1/budgets")
+    def set_budget(req: BudgetUpdate) -> dict[str, Any]:
+        ledger.set_budget(req.team_id, req.budget_usd)
+        return {"team_id": req.team_id, "budget_usd": req.budget_usd}
