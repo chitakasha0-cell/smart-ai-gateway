@@ -85,3 +85,5 @@ def create_app(
     @app.get("/v1/usage")
     def usage(team_id: str | None = None) -> dict[str, Any]:
         return {"teams": ledger.get_usage(team_id)}
+
+    return app
