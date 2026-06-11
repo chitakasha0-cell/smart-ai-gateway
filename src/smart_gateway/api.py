@@ -81,3 +81,7 @@ def create_app(
     def set_budget(req: BudgetUpdate) -> dict[str, Any]:
         ledger.set_budget(req.team_id, req.budget_usd)
         return {"team_id": req.team_id, "budget_usd": req.budget_usd}
+
+    @app.get("/v1/usage")
+    def usage(team_id: str | None = None) -> dict[str, Any]:
+        return {"teams": ledger.get_usage(team_id)}
