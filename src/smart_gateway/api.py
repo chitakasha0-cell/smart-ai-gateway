@@ -87,3 +87,6 @@ def create_app(
         return {"teams": ledger.get_usage(team_id)}
 
     return app
+
+
+app = create_app()
