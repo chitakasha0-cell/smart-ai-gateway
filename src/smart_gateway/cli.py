@@ -19,3 +19,23 @@ def run_demo() -> dict[str, object]:
             "```python\nasync def route(): pass\n``` and audit race conditions."
         ),
     ]
+    results = []
+    for text in prompts:
+        resp, dec = gw.chat_completions(
+            CompletionRequest(model="auto", messages=[ChatMessage(role="user", content=text)]),
+            team_id="platform-ai",
+        )
+        results.append(
+            {
+                "prompt": text[:52],
+                "routed_model": dec.selected_model,
+                "reason": dec.reason,
+                "cached": resp.cached,
+                "cost_usd": resp.usage.estimated_cost_usd,
+            }
+        )
+    return {
+        "project": "03-smart-ai-gateway",
+        "calls": results,
+        "team_usage": gw.ledger.get_usage("platform-ai"),
+    }
