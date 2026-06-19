@@ -16,3 +16,24 @@ class FailingProvider:
 
 
 class SmartGatewayTests(unittest.TestCase):
+    def test_complexity_router_distinguishes_slm_and_reasoning(self) -> None:
+        gw = SmartGateway()
+        simple_resp, simple_dec = gw.chat_completions(
+            CompletionRequest(model="auto", messages=[ChatMessage(role="user", content="Hi there")]),
+            team_id="t1",
+        )
+        hard_resp, hard_dec = gw.chat_completions(
+            CompletionRequest(
+                model="auto",
+                messages=[
+                    ChatMessage(
+                        role="user",
+                        content=(
+                            "Architect a distributed consensus gateway, debug race condition, "
+                            "optimize security audit tradeoffs:\n```python\ndef x(): pass\n```"
+                        ),
+                    )
+                ],
+            ),
+            team_id="t1",
+        )
