@@ -11,3 +11,5 @@ from smart_gateway.gateway import SmartGateway
 
 
 class FailingProvider:
+    def complete(self, request: CompletionRequest):
+        raise ConnectionError("Primary inference cluster unreachable")
