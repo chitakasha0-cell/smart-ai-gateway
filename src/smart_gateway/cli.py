@@ -39,3 +39,11 @@ def run_demo() -> dict[str, object]:
         "calls": results,
         "team_usage": gw.ledger.get_usage("platform-ai"),
     }
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description="Smart AI Gateway CLI")
+    parser.add_argument("--demo", action="store_true", help="Run gateway routing and caching demo")
+    args = parser.parse_args()
+    if args.demo:
+        print(json.dumps(run_demo(), indent=2))
