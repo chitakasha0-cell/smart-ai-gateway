@@ -37,3 +37,6 @@ class SmartGatewayTests(unittest.TestCase):
             ),
             team_id="t1",
         )
+        self.assertEqual(simple_dec.selected_model, ModelTier.SLM.value)
+        self.assertEqual(hard_dec.selected_model, ModelTier.REASONING.value)
+        self.assertLess(simple_resp.usage.estimated_cost_usd, hard_resp.usage.estimated_cost_usd)
