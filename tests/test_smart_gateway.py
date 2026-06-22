@@ -58,3 +58,11 @@ class SmartGatewayTests(unittest.TestCase):
         self.assertFalse(first.cached)
         self.assertTrue(second.cached)
         self.assertEqual(second.usage.estimated_cost_usd, 0.0)
+
+    def test_circuit_breaker_falls_back_on_primary_failure(self) -> None:
+        gw = SmartGateway(primary_provider=FailingProvider())
+        resp, _ = gw.chat_completions(
+            CompletionRequest(model="auto", messages=[ChatMessage(role="user", content="Hello")]),
+            team_id="failover",
+        )
+        self.assertTrue(resp.provider.startswith("fallback:"))
