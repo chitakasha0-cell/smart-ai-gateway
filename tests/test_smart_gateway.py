@@ -48,3 +48,13 @@ class SmartGatewayTests(unittest.TestCase):
             messages=[ChatMessage(role="user", content="Explain Model Context Protocol briefly.")],
         )
         first, _ = gw.chat_completions(req, team_id="cache-team")
+        second, _ = gw.chat_completions(
+            CompletionRequest(
+                model="auto",
+                messages=[ChatMessage(role="user", content="Explain Model Context Protocol briefly")],
+            ),
+            team_id="cache-team",
+        )
+        self.assertFalse(first.cached)
+        self.assertTrue(second.cached)
+        self.assertEqual(second.usage.estimated_cost_usd, 0.0)
