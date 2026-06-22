@@ -40,3 +40,11 @@ class SmartGatewayTests(unittest.TestCase):
         self.assertEqual(simple_dec.selected_model, ModelTier.SLM.value)
         self.assertEqual(hard_dec.selected_model, ModelTier.REASONING.value)
         self.assertLess(simple_resp.usage.estimated_cost_usd, hard_resp.usage.estimated_cost_usd)
+
+    def test_semantic_cache_hits_on_identical_or_near_duplicate(self) -> None:
+        gw = SmartGateway()
+        req = CompletionRequest(
+            model="auto",
+            messages=[ChatMessage(role="user", content="Explain Model Context Protocol briefly.")],
+        )
+        first, _ = gw.chat_completions(req, team_id="cache-team")
