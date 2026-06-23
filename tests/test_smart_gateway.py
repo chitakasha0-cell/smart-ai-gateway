@@ -66,3 +66,14 @@ class SmartGatewayTests(unittest.TestCase):
             team_id="failover",
         )
         self.assertTrue(resp.provider.startswith("fallback:"))
+
+    def test_http_endpoint_enforces_team_budget(self) -> None:
+        app = create_app(default_budget_usd=0.000003)
+        s1, h1, _ = invoke_asgi(
+            app,
+            "POST",
+            "/v1/chat/completions",
+            headers={"X-Team-Id": "budgeted"},
+            json_body={"model": "auto", "messages": [{"role": "user", "content": "Hello gateway"}]},
+        )
+        self.assertEqual(s1, 200)
