@@ -88,3 +88,14 @@ class SmartGatewayTests(unittest.TestCase):
         )
         self.assertEqual(s2, 429)
         self.assertIn("exhausted budget", err["detail"])
+
+    def test_models_list_usage_and_cli_demo(self) -> None:
+        from smart_gateway.cli import run_demo
+
+        app = create_app()
+        s_models, _, models_body = invoke_asgi(app, "GET", "/v1/models")
+        self.assertEqual(s_models, 200)
+        self.assertIn("auto", [m["id"] for m in models_body["data"]])
+        demo = run_demo()
+        self.assertEqual(demo["project"], "03-smart-ai-gateway")
+        self.assertTrue(demo["calls"][1]["cached"])
