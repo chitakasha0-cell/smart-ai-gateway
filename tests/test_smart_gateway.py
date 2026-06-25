@@ -99,3 +99,7 @@ class SmartGatewayTests(unittest.TestCase):
         demo = run_demo()
         self.assertEqual(demo["project"], "03-smart-ai-gateway")
         self.assertTrue(demo["calls"][1]["cached"])
+
+
+if __name__ == "__main__":
+    unittest.main()
