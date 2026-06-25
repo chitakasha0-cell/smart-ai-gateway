@@ -77,3 +77,14 @@ class SmartGatewayTests(unittest.TestCase):
             json_body={"model": "auto", "messages": [{"role": "user", "content": "Hello gateway"}]},
         )
         self.assertEqual(s1, 200)
+        self.assertEqual(h1["x-cache"], "MISS")
+
+        s2, _, err = invoke_asgi(
+            app,
+            "POST",
+            "/v1/chat/completions",
+            headers={"X-Team-Id": "budgeted"},
+            json_body={"model": "auto", "messages": [{"role": "user", "content": "Second call"}]},
+        )
+        self.assertEqual(s2, 429)
+        self.assertIn("exhausted budget", err["detail"])
