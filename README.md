@@ -10,3 +10,9 @@ An OpenAI-compatible **AI Gateway** that cuts inference spend and eliminates sin
 
 ## Quickstart
 ```bash
+PYTHONPATH=src python3 -m smart_gateway.cli --demo
+```
+
+## Standalone Setup & Verification
+
+```bash
