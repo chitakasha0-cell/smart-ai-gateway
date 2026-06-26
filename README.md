@@ -4,3 +4,9 @@ An OpenAI-compatible **AI Gateway** that cuts inference spend and eliminates sin
 
 ## Features
 - **Complexity-Based Routing (`model="auto"`):** Scores prompt complexity and routes routine tasks to `slm-local-8b` while reserving `frontier-reasoning` for multi-step coding/architecture queries.
+- **Semantic Similarity Cache:** Uses cosine similarity over normalized embeddings to serve paraphrased repeat queries with zero upstream cost (`X-Cache: HIT`).
+- **Circuit Breaker & Failover:** Opens on repeated upstream failures and automatically falls back to a secondary provider.
+- **Per-Team Token & Spend Budgets:** SQLite-persisted cost ledger enforcing `X-Team-Id` spending limits (`429 Budget Exceeded`).
+
+## Quickstart
+```bash
