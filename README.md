@@ -22,3 +22,9 @@ pip install -e ".[dev]"
 # Run unit and integration tests
 make test
 
+# Run lint checks
+make lint
+```
+
+## Optional Live LLM Configuration
+
